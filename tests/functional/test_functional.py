@@ -887,6 +887,15 @@ class FunctionalTests(testtools.TestCase):
         }
         self.check_example("trojansource.py", expect)
 
+    def test_trojansource_column_range(self):
+        """B613 keeps its own end column, so the range is not reversed."""
+        self.b_mgr.scores = []
+        self.run_example("trojansource.py")
+        issues = self.b_mgr.get_issue_list()
+        self.assertEqual(1, len(issues))
+        self.assertEqual("B613", issues[0].test_id)
+        self.assertEqual(issues[0].col_offset + 1, issues[0].end_col_offset)
+
     def test_trojansource_latin1(self):
         expect = {
             "SEVERITY": {"UNDEFINED": 0, "LOW": 0, "MEDIUM": 0, "HIGH": 0},

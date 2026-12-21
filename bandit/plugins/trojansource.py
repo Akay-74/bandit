@@ -77,6 +77,7 @@ def trojansource(context):
                 text=text,
                 lineno=lineno,
                 col_offset=col_offset,
+                end_col_offset=col_offset + 1,
             )
             b_issue.linerange = [lineno]
             return b_issue

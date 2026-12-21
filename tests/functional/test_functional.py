@@ -12,6 +12,7 @@ from bandit.core import constants as C
 from bandit.core import manager as b_manager
 from bandit.core import metrics
 from bandit.core import test_set as b_test_set
+from bandit.plugins import trojansource
 
 
 class FunctionalTests(testtools.TestCase):
@@ -888,13 +889,23 @@ class FunctionalTests(testtools.TestCase):
         self.check_example("trojansource.py", expect)
 
     def test_trojansource_column_range(self):
-        """B613 keeps its own end column, so the range is not reversed."""
+        """B613's range covers exactly the bidirectional character."""
         self.b_mgr.scores = []
         self.run_example("trojansource.py")
         issues = self.b_mgr.get_issue_list()
         self.assertEqual(1, len(issues))
-        self.assertEqual("B613", issues[0].test_id)
-        self.assertEqual(issues[0].col_offset + 1, issues[0].end_col_offset)
+        issue = issues[0]
+        self.assertEqual("B613", issue.test_id)
+        path = os.path.join(os.getcwd(), "examples", "trojansource.py")
+        with open(path, encoding="utf-8") as f:
+            line = f.read().splitlines()[issue.lineno - 1]
+        # Offsets are zero-based like those of AST-based tests, and the end
+        # is exclusive, so the range selects only the reported character.
+        start, end = issue.col_offset, issue.end_col_offset
+        selected = line[start:end]
+        self.assertEqual(1, len(selected))
+        self.assertIn(selected, trojansource.BIDI_CHARACTERS)
+        self.assertIn(repr(selected), issue.text)
 
     def test_trojansource_latin1(self):
         expect = {

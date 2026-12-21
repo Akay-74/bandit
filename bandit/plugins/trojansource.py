@@ -17,7 +17,7 @@ to reorder source code characters in a way that changes its logic.
        Severity: High   Confidence: Medium
        CWE: CWE-838 (https://cwe.mitre.org/data/definitions/838.html)
        More Info: https://bandit.readthedocs.io/en/1.7.5/plugins/b113_trojansource.html
-       Location: examples/trojansource.py:4:25
+       Location: examples/trojansource.py:4:24
      3  	access_level = "user"
      4	    if access_level != 'none‮⁦': # Check if admin ⁩⁦' and access_level != 'user
      5	        print("You are an admin.\n")
@@ -63,7 +63,7 @@ def trojansource(context):
     ):
         for char in BIDI_CHARACTERS:
             try:
-                col_offset = line.index(char) + 1
+                col_offset = line.index(char)
             except ValueError:
                 continue
             text = (

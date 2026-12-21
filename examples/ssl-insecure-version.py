@@ -44,3 +44,7 @@ def open_ssl_socket(version=SSL.TLSv1_1_METHOD):
 # this one will pass ok
 def open_ssl_socket(version=SSL.TLSv1_2_METHOD):
     pass
+
+# a version is specified, even though bandit cannot resolve its value
+ssl.wrap_socket(ssl_version=get_ssl_version())
+ssl.wrap_socket(ssl_version=VERSIONS["default"])

@@ -269,11 +269,11 @@ def ssl_with_no_version(context):
 
     """
     if context.call_function_name_qual == "ssl.wrap_socket":
-        if context.check_call_arg_value("ssl_version") is None:
-            # check_call_arg_value() returns False if the argument is found
-            # but does not match the supplied value (or the default None).
-            # It returns None if the arg_name passed doesn't exist. This
-            # tests for that (ssl_version is not specified).
+        keywords = context.call_keywords or {}
+        if "ssl_version" not in keywords:
+            # Only report when ssl_version is not passed at all. A value
+            # that cannot be resolved statically (a call, a subscript, ...)
+            # still means a version was specified.
             return bandit.Issue(
                 severity=bandit.LOW,
                 confidence=bandit.MEDIUM,

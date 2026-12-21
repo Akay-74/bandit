@@ -4,6 +4,12 @@
 # SPDX-License-Identifier: Apache-2.0
 import bandit
 
+# Plugins whose documentation page is not named after the plugin function
+PLUGIN_DOC_PAGES = {
+    "B508": "b508_snmp_insecure_version",
+    "B509": "b509_snmp_weak_cryptography",
+}
+
 
 def get_url(bid):
     # where our docs are hosted
@@ -16,7 +22,10 @@ def get_url(bid):
 
     info = extension_loader.MANAGER.plugins_by_id.get(bid)
     if info is not None:
-        return f"{base_url}plugins/{bid.lower()}_{info.plugin.__name__}.html"
+        page = PLUGIN_DOC_PAGES.get(
+            bid, f"{bid.lower()}_{info.plugin.__name__}"
+        )
+        return f"{base_url}plugins/{page}.html"
 
     info = extension_loader.MANAGER.blacklist_by_id.get(bid)
     if info is not None:
@@ -37,10 +46,10 @@ def get_url(bid):
                 "B317",
                 "B318",
                 "B319",
-                "B320",
             ]:
                 info = info.copy()
-                info["id"] = "b313-b320"
+                info["id"] = "b313-b319"
+                info["name"] = "xml"
             ext = template.format(
                 kind="calls", id=info["id"], name=info["name"]
             )
